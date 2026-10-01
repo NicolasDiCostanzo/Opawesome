@@ -51,7 +51,7 @@ I welcome contributions! You can help by:
 - Submitting a pull request with your improvements.
 - Spreading the word to the world! 🌍
 
-**Note:** If you want to solve an issue, it might not be detailed enough—feel free for clarification!
+**Note:** If you want to solve an issue, it might not be detailed enough—feel free to ask for clarification!
 
 ### **📝 Rules for Contributing**
 #### **Conventional Commits**
