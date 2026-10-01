@@ -14,7 +14,7 @@ You can help this project live beyond my room by contributing, making stuff with
 If you want to share memes, I'd recommend using [Pixelfed](https://pixelfed.com/), as I'd like to build a community of opossum enthusiasts there. You can follow me on Pixelfed (I, sometimes, post memes (with opossums)): [@Majellan](https://pixelfed.social/Majellan)
 
 ### **Features**
-- Make memes with opossums on them. Duh!
+- Make memes with opossums on them.
 
 ---
 
