@@ -22,6 +22,9 @@ const isContactDialogOpen = ref(false);
             <a href="https://github.com/NicolasDiCostanzo/Opawesome" target="_blank" rel="noopener noreferrer" class="social-link">
                 <img src="../../assets/images/github.png" alt="GitHub" class="social-logo">
             </a>
+            <a href="https://github.com/sponsors/NicolasDiCostanzo" target="_blank" rel="noopener noreferrer" class="social-link">
+                <img src="../../assets/images/coffee.svg" alt="Buy me a coffee" class="social-logo">
+            </a>
         </div>
     </footer>
     <ContactDialog v-if="isContactDialogOpen" @close="isContactDialogOpen = false"/>

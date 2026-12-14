@@ -20,8 +20,7 @@ const openEmail = (event) => {
           <br />
           <p>
             <img src="../../assets/images/mail.png" alt="Email logo" class="social-icon">
-            If you have any questions, suggestions or issues, or if you would like to make a declaration of love or
-            hate, please feel free to reach out to me at <a href="#" @click="openEmail">majellan@disroot.org</a>.
+            If you have any questions, suggestions or issues, feel free to reach out to me at <a href="#" @click="openEmail">majellan@disroot.org</a>.
           </p>
           <br />
           <p>
@@ -29,6 +28,13 @@ const openEmail = (event) => {
               style="vertical-align: middle;" />
             If you'd like to get involved, feel free to contribute to the
             <a href="https://github.com/NicolasDiCostanzo/Opawesome" target="_blank" rel="noopener noreferrer">GitHub repository</a>.
+          </p>
+          <br />
+          <p>
+            <img src="../../assets/images/coffee.svg" alt="Coffee icon" class="social-icon">
+            If you enjoy Opawesome or feel sorry for me, you can
+            <a href="https://github.com/sponsors/NicolasDiCostanzo" target="_blank" rel="noopener noreferrer">buy me a coffee</a>
+            by sponsoring me on GitHub.
           </p>
           <br />
         </div>
