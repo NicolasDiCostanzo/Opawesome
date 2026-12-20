@@ -1,0 +1,29 @@
+{
+  "canvas": { "width": 500, "height": 300 },
+  "cases": [
+    {
+      "name": "all member centers inside -> untouched",
+      "group": { "left": 0, "top": 0 },
+      "members": [{ "x": 100, "y": 100 }, { "x": 400, "y": 200 }],
+      "expected": [{ "x": 100, "y": 100 }, { "x": 400, "y": 200 }]
+    },
+    {
+      "name": "member leaves on the right, span fits -> group shifted",
+      "group": { "left": 200, "top": 0 },
+      "members": [{ "x": 100, "y": 100 }, { "x": 400, "y": 100 }],
+      "expected": [{ "x": 200, "y": 100 }, { "x": 500, "y": 100 }]
+    },
+    {
+      "name": "members leave at the bottom, span fits -> group shifted",
+      "group": { "left": 0, "top": 250 },
+      "members": [{ "x": 100, "y": 0 }, { "x": 100, "y": 100 }],
+      "expected": [{ "x": 100, "y": 200 }, { "x": 100, "y": 300 }]
+    },
+    {
+      "name": "span wider than the canvas -> members clamped individually",
+      "group": { "left": 0, "top": 0 },
+      "members": [{ "x": 0, "y": 100 }, { "x": 600, "y": 100 }],
+      "expected": [{ "x": 0, "y": 100 }, { "x": 500, "y": 100 }]
+    }
+  ]
+}

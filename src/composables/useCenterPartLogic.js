@@ -1,7 +1,14 @@
 import { fabric } from 'fabric';
 import { ref, watch } from 'vue';
 import { DOWNLOADED_FILE_NAME } from '../constants/labels';
-import { deleteSelectedTextBoxFromCanvas, loadImageToCanvas, uploadCustomImage } from '../helpers/canvas-helper';
+import {
+  capTextboxWidthToCanvas,
+  clampTextboxCenterToCanvas,
+  deleteSelectedTextBoxFromCanvas,
+  loadImageToCanvas,
+  pullTextboxInsideCanvas,
+  uploadCustomImage,
+} from '../helpers/canvas-helper';
 import { setTextFont, loadCustomFonts } from '../helpers/fonts-helper';
 
 export default function useCenterPartLogic(props, emit) {
@@ -44,6 +51,10 @@ export default function useCenterPartLogic(props, emit) {
           }
         }
       });
+    });
+
+    ['object:moving', 'object:scaling', 'object:resizing'].forEach((event) => {
+      canvas.on(event, (e) => clampTextboxCenterToCanvas(e.target, canvas));
     });
 
     canvas.on(selectionClearedEvent, () => {
@@ -93,7 +104,13 @@ export default function useCenterPartLogic(props, emit) {
   watch(() => props.font, (newFont) => {
     if (!selectedTextBox.value || !canvas || !newFont) return;
     selectedTextBox.value.forEach((textBox) => {
+      if (textBox.fontName === newFont) return;
+      const center = textBox.getCenterPoint();
       setTextFont(textBox, newFont);
+      capTextboxWidthToCanvas(textBox, canvas);
+      textBox.setPositionByOrigin(center, 'center', 'center');
+      textBox.setCoords();
+      pullTextboxInsideCanvas(textBox, canvas);
     });
     canvas.renderAll();
   });

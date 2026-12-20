@@ -1,0 +1,6 @@
+[
+  { "name": "canvas narrower than the default width", "canvasWidth": 150, "expectedWidth": 140 },
+  { "name": "canvas at the default width", "canvasWidth": 300, "expectedWidth": 290 },
+  { "name": "canvas just wide enough for the default width plus margins", "canvasWidth": 310, "expectedWidth": 300 },
+  { "name": "canvas wider than the default width", "canvasWidth": 500, "expectedWidth": 300 }
+]

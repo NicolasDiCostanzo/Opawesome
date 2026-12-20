@@ -2,6 +2,8 @@ import { fabric } from 'fabric';
 import { canvasMaxSize, canvasMinSize } from '../constants/constants';
 import { createTextBox } from './fonts-helper';
 
+const TEXTBOX_EDGE_MARGIN = 5;
+
 /**
  * Calculate canvas dimensions according to the images aspect ratio and the min and max canvas size defined
  * @param {number} imgWidth
@@ -125,13 +127,117 @@ export function uploadCustomImage(lastCanvasDimensions, canvas, callback) {
   };
 }
 
+export function capTextboxWidthToCanvas(textBox, canvas) {
+  const maxWidth = canvas.width - 2 * TEXTBOX_EDGE_MARGIN;
+  const scale = textBox.path ? Math.min(1, maxWidth / textBox.width) : 1;
+  textBox.set('scaleX', scale);
+  textBox.set('scaleY', scale);
+
+  if (textBox.path) return;
+
+  textBox.set('splitByGrapheme', false);
+  textBox.set('width', Math.min(textBox.width, maxWidth));
+
+  if (textBox.width > maxWidth) {
+    textBox.set('splitByGrapheme', true);
+    textBox.set('width', maxWidth);
+  }
+}
+
 export function addTextFieldOnCanvas(canvas, selectedFont) {
   const textBox = createTextBox(selectedFont);
+  capTextboxWidthToCanvas(textBox, canvas);
   canvas.add(textBox);
   textBox.centerH();
   textBox.centerV();
   canvas.setActiveObject(textBox);
   canvas.renderAll();
+}
+
+const clampToRange = (value, max) => Math.max(0, Math.min(value, max));
+
+function selectionShift(values, size) {
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  if (max - min > size) return 0;
+  if (min < 0) return -min;
+  return Math.min(0, size - max);
+}
+
+function clampSelectionMembersToCanvas(selection, canvas) {
+  const textBoxes = selection.getObjects().filter((object) => object.type === 'textbox');
+  if (!textBoxes.length) return;
+
+  const canvasCenters = () => {
+    const matrix = selection.calcTransformMatrix();
+    return textBoxes.map((textBox) => fabric.util.transformPoint(textBox.getCenterPoint(), matrix));
+  };
+
+  let centers = canvasCenters();
+  const dx = selectionShift(centers.map((center) => center.x), canvas.width);
+  const dy = selectionShift(centers.map((center) => center.y), canvas.height);
+
+  if (dx || dy) {
+    selection.set({ left: selection.left + dx, top: selection.top + dy });
+    selection.setCoords();
+    centers = canvasCenters();
+  }
+
+  const inverse = fabric.util.invertTransform(selection.calcTransformMatrix());
+  textBoxes.forEach((textBox, index) => {
+    const { x, y } = centers[index];
+    const clamped = { x: clampToRange(x, canvas.width), y: clampToRange(y, canvas.height) };
+
+    if (clamped.x === x && clamped.y === y) return;
+
+    textBox.setPositionByOrigin(fabric.util.transformPoint(clamped, inverse), 'center', 'center');
+    textBox.setCoords();
+  });
+}
+
+export function clampTextboxCenterToCanvas(target, canvas) {
+  if (target.type === 'activeSelection') {
+    clampSelectionMembersToCanvas(target, canvas);
+    return;
+  }
+
+  const center = target.getCenterPoint();
+  const x = clampToRange(center.x, canvas.width);
+  const y = clampToRange(center.y, canvas.height);
+
+  if (x === center.x && y === center.y) return;
+
+  target.setPositionByOrigin({ x, y }, 'center', 'center');
+  target.setCoords();
+}
+
+function shiftToFit(start, size, canvasSize) {
+  if (size > canvasSize) return 0;
+  if (start < 0) return -start;
+  return Math.min(0, canvasSize - (start + size));
+}
+
+function boundingRectInCanvas(rect, matrix) {
+  const corners = [
+    { x: rect.left, y: rect.top },
+    { x: rect.left + rect.width, y: rect.top },
+    { x: rect.left + rect.width, y: rect.top + rect.height },
+    { x: rect.left, y: rect.top + rect.height },
+  ].map((corner) => fabric.util.transformPoint(corner, matrix));
+  return fabric.util.makeBoundingBoxFromPoints(corners);
+}
+
+export function pullTextboxInsideCanvas(textBox, canvas) {
+  const matrix = textBox.group?.calcTransformMatrix();
+  const rect = matrix ? boundingRectInCanvas(textBox.getBoundingRect(), matrix) : textBox.getBoundingRect();
+  const dx = shiftToFit(rect.left, rect.width, canvas.width);
+  const dy = shiftToFit(rect.top, rect.height, canvas.height);
+
+  if (!dx && !dy) return;
+
+  const shift = matrix ? fabric.util.transformPoint({ x: dx, y: dy }, fabric.util.invertTransform(matrix), true) : { x: dx, y: dy };
+  textBox.set({ left: textBox.left + shift.x, top: textBox.top + shift.y });
+  textBox.setCoords();
 }
 
 export function deleteSelectedTextBoxFromCanvas(canvas) {

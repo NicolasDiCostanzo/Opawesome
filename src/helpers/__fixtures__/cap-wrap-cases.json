@@ -1,0 +1,9 @@
+{
+  "canvasWidth": 100,
+  "charWidth": 10,
+  "cases": [
+    { "name": "word wider than the cap breaks between characters", "text": "aaaaaaaaaaaaaaaaaaaa", "startsSplit": false, "expectedWidth": 90, "expectedSplit": true },
+    { "name": "words that fit still wrap between words", "text": "aaaa bbbb cccc", "startsSplit": false, "expectedWidth": 90, "expectedSplit": false },
+    { "name": "earlier character-wise wrapping is reset when words fit", "text": "aaaa bbbb cccc", "startsSplit": true, "expectedWidth": 90, "expectedSplit": false }
+  ]
+}
