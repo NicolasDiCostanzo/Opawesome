@@ -6,6 +6,7 @@ import {
   clampTextboxCenterToCanvas,
   deleteSelectedTextBoxFromCanvas,
   loadImageToCanvas,
+  pullTextboxInsideCanvas,
   uploadCustomImage,
 } from '../helpers/canvas-helper';
 import { setTextFont, loadCustomFonts } from '../helpers/fonts-helper';
@@ -108,6 +109,7 @@ export default function useCenterPartLogic(props, emit) {
       capTextboxWidthToCanvas(textBox, canvas);
       textBox.setPositionByOrigin(center, 'center', 'center');
       textBox.setCoords();
+      pullTextboxInsideCanvas(textBox, canvas);
     });
     canvas.renderAll();
   });

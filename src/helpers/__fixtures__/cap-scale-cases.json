@@ -1,0 +1,6 @@
+[
+  { "name": "path text wider than the cap is scaled down", "path": {}, "scale": 1, "canvasWidth": 100, "expectedWidth": 300, "expectedScale": 0.3 },
+  { "name": "path text that fits keeps scale 1", "path": {}, "scale": 1, "canvasWidth": 500, "expectedWidth": 300, "expectedScale": 1 },
+  { "name": "path text scaled earlier is rescaled from 1", "path": {}, "scale": 0.5, "canvasWidth": 500, "expectedWidth": 300, "expectedScale": 1 },
+  { "name": "text without a path gets its scale reset", "path": null, "scale": 2, "canvasWidth": 500, "expectedWidth": 300, "expectedScale": 1 }
+]

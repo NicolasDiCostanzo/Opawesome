@@ -4,7 +4,7 @@ import {
 import { nextTick, reactive } from 'vue';
 import { fabric } from 'fabric';
 import useCenterPartLogic from './useCenterPartLogic';
-import { capTextboxWidthToCanvas, clampTextboxCenterToCanvas } from '../helpers/canvas-helper';
+import { capTextboxWidthToCanvas, clampTextboxCenterToCanvas, pullTextboxInsideCanvas } from '../helpers/canvas-helper';
 import { setTextFont } from '../helpers/fonts-helper';
 
 const handlers = {};
@@ -24,6 +24,7 @@ vi.mock('../helpers/canvas-helper', async (importOriginal) => ({
   ...(await importOriginal()),
   clampTextboxCenterToCanvas: vi.fn(),
   capTextboxWidthToCanvas: vi.fn(),
+  pullTextboxInsideCanvas: vi.fn(),
 }));
 
 describe('initCanvas', () => {
@@ -75,5 +76,19 @@ describe('font change', () => {
     const restoredAt = textBox.setPositionByOrigin.mock.invocationCallOrder[0];
     expect(setTextFont.mock.invocationCallOrder.at(-1)).toBeLessThan(restoredAt);
     expect(capTextboxWidthToCanvas.mock.invocationCallOrder.at(-1)).toBeLessThan(restoredAt);
+  });
+  it('selected textbox -> pulled inside the canvas after its center is restored', async () => {
+    const props = reactive({ font: null, selectedImageUrl: '' });
+    useCenterPartLogic(props, vi.fn()).initCanvas();
+    const canvas = fabric.Canvas.mock.instances.at(-1);
+    const textBox = fakeTextBox({ x: 100, y: 50 });
+    handlers['selection:created']({ selected: [textBox] });
+
+    props.font = 'Impact';
+    await nextTick();
+
+    expect(pullTextboxInsideCanvas).toHaveBeenCalledWith(textBox, canvas);
+    const pulledAt = pullTextboxInsideCanvas.mock.invocationCallOrder.at(-1);
+    expect(textBox.setPositionByOrigin.mock.invocationCallOrder[0]).toBeLessThan(pulledAt);
   });
 });
