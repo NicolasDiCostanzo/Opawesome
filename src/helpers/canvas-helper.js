@@ -2,6 +2,8 @@ import { fabric } from 'fabric';
 import { canvasMaxSize, canvasMinSize } from '../constants/constants';
 import { createTextBox } from './fonts-helper';
 
+const TEXTBOX_EDGE_MARGIN = 5;
+
 /**
  * Calculate canvas dimensions according to the images aspect ratio and the min and max canvas size defined
  * @param {number} imgWidth
@@ -127,6 +129,7 @@ export function uploadCustomImage(lastCanvasDimensions, canvas, callback) {
 
 export function addTextFieldOnCanvas(canvas, selectedFont) {
   const textBox = createTextBox(selectedFont);
+  textBox.set('width', Math.min(textBox.width, canvas.width - 2 * TEXTBOX_EDGE_MARGIN));
   canvas.add(textBox);
   textBox.centerH();
   textBox.centerV();
