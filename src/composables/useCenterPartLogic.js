@@ -1,7 +1,12 @@
 import { fabric } from 'fabric';
 import { ref, watch } from 'vue';
 import { DOWNLOADED_FILE_NAME } from '../constants/labels';
-import { deleteSelectedTextBoxFromCanvas, loadImageToCanvas, uploadCustomImage } from '../helpers/canvas-helper';
+import {
+  clampTextboxCenterToCanvas,
+  deleteSelectedTextBoxFromCanvas,
+  loadImageToCanvas,
+  uploadCustomImage,
+} from '../helpers/canvas-helper';
 import { setTextFont, loadCustomFonts } from '../helpers/fonts-helper';
 
 export default function useCenterPartLogic(props, emit) {
@@ -44,6 +49,10 @@ export default function useCenterPartLogic(props, emit) {
           }
         }
       });
+    });
+
+    ['object:moving', 'object:scaling'].forEach((event) => {
+      canvas.on(event, (e) => clampTextboxCenterToCanvas(e.target, canvas));
     });
 
     canvas.on(selectionClearedEvent, () => {

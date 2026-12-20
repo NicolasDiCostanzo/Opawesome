@@ -137,6 +137,17 @@ export function addTextFieldOnCanvas(canvas, selectedFont) {
   canvas.renderAll();
 }
 
+export function clampTextboxCenterToCanvas(textBox, canvas) {
+  const center = textBox.getCenterPoint();
+  const x = Math.max(0, Math.min(center.x, canvas.width));
+  const y = Math.max(0, Math.min(center.y, canvas.height));
+
+  if (x === center.x && y === center.y) return;
+
+  textBox.setPositionByOrigin({ x, y }, 'center', 'center');
+  textBox.setCoords();
+}
+
 export function deleteSelectedTextBoxFromCanvas(canvas) {
   const activeObject = canvas.getActiveObject();
   

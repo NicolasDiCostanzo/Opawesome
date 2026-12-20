@@ -1,0 +1,11 @@
+{
+  "canvas": { "width": 300, "height": 200 },
+  "cases": [
+    { "name": "center left of the canvas", "center": { "x": -40, "y": 100 }, "expected": { "x": 0, "y": 100 } },
+    { "name": "center right of the canvas", "center": { "x": 350, "y": 100 }, "expected": { "x": 300, "y": 100 } },
+    { "name": "center above the canvas", "center": { "x": 150, "y": -10 }, "expected": { "x": 150, "y": 0 } },
+    { "name": "center below the canvas", "center": { "x": 150, "y": 250 }, "expected": { "x": 150, "y": 200 } },
+    { "name": "center inside the canvas", "center": { "x": 150, "y": 100 }, "expected": null },
+    { "name": "center exactly on the canvas edge", "center": { "x": 0, "y": 200 }, "expected": null }
+  ]
+}
