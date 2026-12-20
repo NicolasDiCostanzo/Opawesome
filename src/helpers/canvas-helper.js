@@ -217,14 +217,26 @@ function shiftToFit(start, size, canvasSize) {
   return Math.min(0, canvasSize - (start + size));
 }
 
+function boundingRectInCanvas(rect, matrix) {
+  const corners = [
+    { x: rect.left, y: rect.top },
+    { x: rect.left + rect.width, y: rect.top },
+    { x: rect.left + rect.width, y: rect.top + rect.height },
+    { x: rect.left, y: rect.top + rect.height },
+  ].map((corner) => fabric.util.transformPoint(corner, matrix));
+  return fabric.util.makeBoundingBoxFromPoints(corners);
+}
+
 export function pullTextboxInsideCanvas(textBox, canvas) {
-  const rect = textBox.getBoundingRect();
+  const matrix = textBox.group?.calcTransformMatrix();
+  const rect = matrix ? boundingRectInCanvas(textBox.getBoundingRect(), matrix) : textBox.getBoundingRect();
   const dx = shiftToFit(rect.left, rect.width, canvas.width);
   const dy = shiftToFit(rect.top, rect.height, canvas.height);
 
   if (!dx && !dy) return;
 
-  textBox.set({ left: textBox.left + dx, top: textBox.top + dy });
+  const shift = matrix ? fabric.util.transformPoint({ x: dx, y: dy }, fabric.util.invertTransform(matrix), true) : { x: dx, y: dy };
+  textBox.set({ left: textBox.left + shift.x, top: textBox.top + shift.y });
   textBox.setCoords();
 }
 

@@ -104,6 +104,7 @@ export default function useCenterPartLogic(props, emit) {
   watch(() => props.font, (newFont) => {
     if (!selectedTextBox.value || !canvas || !newFont) return;
     selectedTextBox.value.forEach((textBox) => {
+      if (textBox.fontName === newFont) return;
       const center = textBox.getCenterPoint();
       setTextFont(textBox, newFont);
       capTextboxWidthToCanvas(textBox, canvas);

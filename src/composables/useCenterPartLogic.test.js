@@ -1,5 +1,5 @@
 import {
-  describe, it, expect, vi,
+  describe, it, expect, vi, beforeEach,
 } from 'vitest';
 import { nextTick, reactive } from 'vue';
 import { fabric } from 'fabric';
@@ -48,6 +48,8 @@ const fakeTextBox = (center) => ({
 });
 
 describe('font change', () => {
+  beforeEach(() => vi.clearAllMocks());
+
   it('selected textbox -> font applied then width capped to the canvas', async () => {
     const props = reactive({ font: null, selectedImageUrl: '' });
     useCenterPartLogic(props, vi.fn()).initCanvas();
@@ -60,6 +62,20 @@ describe('font change', () => {
 
     expect(setTextFont).toHaveBeenCalledWith(textBox, 'Impact');
     expect(capTextboxWidthToCanvas).toHaveBeenCalledWith(textBox, canvas);
+    expect(setTextFont.mock.invocationCallOrder.at(-1)).toBeLessThan(capTextboxWidthToCanvas.mock.invocationCallOrder.at(-1));
+  });
+
+  it('selected textbox already using the font -> left untouched', async () => {
+    const props = reactive({ font: null, selectedImageUrl: '' });
+    useCenterPartLogic(props, vi.fn()).initCanvas();
+    handlers['selection:created']({ selected: [fakeTextBox({ x: 100, y: 50 })] });
+
+    props.font = 'Arial';
+    await nextTick();
+
+    expect(setTextFont).not.toHaveBeenCalled();
+    expect(capTextboxWidthToCanvas).not.toHaveBeenCalled();
+    expect(pullTextboxInsideCanvas).not.toHaveBeenCalled();
   });
 
   it('selected textbox -> center restored after the font and width changes', async () => {
