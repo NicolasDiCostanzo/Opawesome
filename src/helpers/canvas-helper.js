@@ -127,9 +127,13 @@ export function uploadCustomImage(lastCanvasDimensions, canvas, callback) {
   };
 }
 
+export function capTextboxWidthToCanvas(textBox, canvas) {
+  textBox.set('width', Math.min(textBox.width, canvas.width - 2 * TEXTBOX_EDGE_MARGIN));
+}
+
 export function addTextFieldOnCanvas(canvas, selectedFont) {
   const textBox = createTextBox(selectedFont);
-  textBox.set('width', Math.min(textBox.width, canvas.width - 2 * TEXTBOX_EDGE_MARGIN));
+  capTextboxWidthToCanvas(textBox, canvas);
   canvas.add(textBox);
   textBox.centerH();
   textBox.centerV();

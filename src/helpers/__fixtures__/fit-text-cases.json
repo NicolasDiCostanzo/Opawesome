@@ -1,0 +1,9 @@
+{
+  "charWidths": { "Impact": 20, "default": 10 },
+  "cases": [
+    { "name": "single line", "text": "hello", "font": "Comic sans ms", "expectedWidth": 50 },
+    { "name": "font change re-measures the text", "text": "hello", "font": "Super Hero", "expectedWidth": 100 },
+    { "name": "multi-line text uses the widest line", "text": "hi\nhello", "font": "Comic sans ms", "expectedWidth": 50 },
+    { "name": "stroke width is added", "text": "hello", "font": "Impact", "expectedWidth": 101 }
+  ]
+}

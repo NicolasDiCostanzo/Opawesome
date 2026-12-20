@@ -24,6 +24,13 @@ function measureSingleLineWidth(text, fontFamily, fontSize) {
   return ctx.measureText(text.replace(/\n/g, ' ')).width;
 }
 
+function fitWidthToText(textBox) {
+  const widestLine = Math.max(...textBox.text.split('\n').map(
+    (line) => measureSingleLineWidth(line, textBox.fontFamily, textBox.fontSize),
+  ));
+  textBox.set('width', widestLine + textBox.strokeWidth);
+}
+
 function refreshWavyLayout(textBox, params) {
   const singleLineText = textBox.text.replace(/\n/g, ' ');
   const measuredWidth = measureSingleLineWidth(singleLineText, textBox.fontFamily, textBox.fontSize);
@@ -71,6 +78,8 @@ export function setTextFont(textBox, selectedFont) {
     const resizeHandler = () => refreshWavyLayout(textBox, params);
     textBox.set('wavyResizeHandler', resizeHandler);
     textBox.on('changed', resizeHandler);
+  } else {
+    fitWidthToText(textBox);
   }
 }
 

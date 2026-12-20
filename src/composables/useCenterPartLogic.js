@@ -2,6 +2,7 @@ import { fabric } from 'fabric';
 import { ref, watch } from 'vue';
 import { DOWNLOADED_FILE_NAME } from '../constants/labels';
 import {
+  capTextboxWidthToCanvas,
   clampTextboxCenterToCanvas,
   deleteSelectedTextBoxFromCanvas,
   loadImageToCanvas,
@@ -51,7 +52,7 @@ export default function useCenterPartLogic(props, emit) {
       });
     });
 
-    ['object:moving', 'object:scaling'].forEach((event) => {
+    ['object:moving', 'object:scaling', 'object:resizing'].forEach((event) => {
       canvas.on(event, (e) => clampTextboxCenterToCanvas(e.target, canvas));
     });
 
@@ -102,7 +103,11 @@ export default function useCenterPartLogic(props, emit) {
   watch(() => props.font, (newFont) => {
     if (!selectedTextBox.value || !canvas || !newFont) return;
     selectedTextBox.value.forEach((textBox) => {
+      const center = textBox.getCenterPoint();
       setTextFont(textBox, newFont);
+      capTextboxWidthToCanvas(textBox, canvas);
+      textBox.setPositionByOrigin(center, 'center', 'center');
+      textBox.setCoords();
     });
     canvas.renderAll();
   });
